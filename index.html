@@ -20,7 +20,7 @@
 <style>
 @font-face{font-family:Anybody;src:url(assets/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
 @font-face{font-family:"Instrument Sans";src:url(assets/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
-:root{color-scheme:light;--blue:#3143b5;--red:#cf2148;--paper:#e9ecf8;--ink:#171c45;--soft:#4a5080;--line:#b9c0e2;--pad:clamp(1.25rem,4vw,4rem)}
+:root{color-scheme:light;--blue:#3143b5;--red:#cf2148;--paper:#e9ecf8;--ink:#171c45;--soft:#4a5080;--line:#b9c0e2;--white:#fff;--pad:clamp(1.25rem,4vw,4rem)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.55 "Instrument Sans",system-ui,sans-serif}
@@ -57,16 +57,53 @@ h1{font-size:clamp(1.35rem,2.6vw,2.1rem);font-weight:600;line-height:1.25;max-wi
 #revive{padding:.25rem .75rem;font-size:.95rem}
 [hidden]{display:none!important}
 
-section{padding:clamp(3.5rem,9vw,7rem) var(--pad)}
+section{position:relative;padding:clamp(3.5rem,9vw,7rem) var(--pad)}
+#scripts,#buying{padding-top:calc(90px + clamp(2rem,5vw,4rem))}
 .in{max-width:76rem;margin:auto}
 .lead{max-width:60ch;margin-top:.9rem;color:var(--soft)}
-.list{list-style:none;padding:0;margin-top:2.5rem;border-top:2px solid var(--ink)}
-.list li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 5rem 9.5rem;gap:.5rem 2rem;align-items:baseline;padding:1.6rem 0;border-bottom:1px solid var(--line)}
-h3{font-size:clamp(1.3rem,2.2vw,1.7rem);font-weight:700;line-height:1.15}
-.list .needs{color:var(--soft);font-size:.95rem;margin-top:.35rem}
-.price{font-size:1.4rem;font-weight:800;text-align:right}
-.free{color:var(--red)}
-.go{font-weight:600;text-align:right}
+.panels{list-style:none;padding:0;margin-top:2.5rem;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1rem}
+.panels li{grid-column:span 5;display:flex;flex-direction:column;background:var(--bg);color:var(--fg)}
+.panels .p-arena,.panels .p-fin,.panels .p-vip{grid-column:span 7}
+.p-arena{--bg:#a5c3f7;--fg:var(--ink)}.p-fx{--bg:var(--red);--fg:#fff}.p-hit{--bg:var(--ink);--fg:#fff}.p-fin{--bg:#fff;--fg:var(--ink)}.p-vip{--bg:#fc0;--fg:var(--ink)}.p-hud{--bg:var(--blue);--fg:#fff}
+.panels :focus-visible{outline-color:var(--fg)}
+.demo{position:relative;height:20rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;overflow:hidden}
+.demo>svg{position:absolute;inset:0;width:100%;height:100%}
+.p-arena .demo>svg{height:calc(100% - 3.5rem)}
+.opts{position:absolute;left:clamp(1.25rem,2.5vw,2rem);bottom:.75rem;display:flex;flex-wrap:wrap;gap:.4rem;z-index:1}
+.opts button{font:600 .95rem/1.2 "Instrument Sans",system-ui,sans-serif;padding:.55rem .85rem;border:2px solid var(--fg);background:var(--bg);color:var(--fg);cursor:pointer}
+.opts button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.info{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;padding:clamp(1.25rem,2.5vw,2rem)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;width:100%}
+h3{font-size:clamp(1.5rem,2.5vw,2.1rem);font-weight:800;line-height:1.05}
+.price{font-size:1.7rem;font-weight:800;line-height:1}
+.info p{max-width:58ch}.needs{font-size:.95rem}
+.info .btn{margin-top:auto;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.info .btn:hover,#claim:hover:enabled{background:transparent;color:var(--fg)}
+#team g{transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+#team .b{animation:bob 1.1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-7px)}}
+.ring{position:relative;width:12.5rem;height:12.5rem;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;font:800 1.6rem/1.1 Anybody,sans-serif}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring span{position:relative}
+.ring:active{transform:scale(.94)}
+#pad{position:absolute;inset:0;width:100%;border:0;background:none;color:inherit;cursor:crosshair;font:800 2.4rem/1 Anybody,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#pad:focus-visible{outline-offset:-6px}
+#burst{position:absolute;inset:0;width:100%;height:100%}
+#zone{transition:r .6s cubic-bezier(.2,.9,.3,1)}
+.tag{display:flex;align-items:center;gap:.7rem;padding:.8rem 1.3rem;background:var(--tag,var(--ink));color:#fff;font-size:1.8rem;line-height:1;transition:background .25s}
+.tag b{font:800 1em/1 Anybody,sans-serif;color:#fc0}
+.left{font-weight:600}
+.p-vip .demo{padding-bottom:3rem}
+#claim{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#claim:disabled{background:transparent;color:var(--fg);cursor:default}
+.hudbox{height:9.5rem;display:grid;place-items:center}
+#hud{width:12rem;display:grid;gap:.4rem;transform:scale(var(--k,1))}
+#hud b{font:800 2.6rem/1 Anybody,sans-serif}
+#hud i{display:block;height:.7rem;background:#fff}
+#hud i+i{background:#fc0}
+.size{width:min(15rem,80%)}
+.size input{padding:0;border:0;background:none;accent-color:#fff}
+.drip{position:absolute;left:0;top:-1px;width:100%;height:90px;pointer-events:none}
 .note{margin-top:1.25rem;color:var(--soft);font-size:.95rem;max-width:70ch}
 
 .check{background:#fff}
@@ -89,19 +126,18 @@ dl{margin:0;border-top:2px solid var(--ink)}
 dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.25rem 2rem;padding:1.15rem 0;border-bottom:1px solid var(--line)}
 dt{font-weight:600}
 dd{margin:0;max-width:62ch}
-footer{background:var(--red);color:#fff;padding:clamp(2.5rem,6vw,4.5rem) var(--pad)}
-footer .in{display:flex;flex-wrap:wrap;gap:1.75rem 3rem;justify-content:space-between;align-items:center}
-footer .in>p{flex-basis:100%;font-size:.95rem}
-
-@media(max-width:60rem){
- .list li{grid-template-columns:minmax(0,1fr) auto}
- .list li>:nth-child(1){order:1}.price{order:2}.list li>:nth-child(2){order:3;grid-column:1/-1}.go{order:4;grid-column:1/-1;text-align:left}
-}
+footer{position:relative;background:var(--blue);color:#fff;padding:calc(90px + clamp(2rem,5vw,4rem)) var(--pad) clamp(2rem,4vw,3rem)}
+footer .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem clamp(2rem,5vw,5rem);align-items:center}
+footer h2{font-size:clamp(2.4rem,5.5vw,4.5rem);line-height:.98}
+.by{margin-top:1rem;font-size:1.15rem;max-width:40ch}
+.flag img,.flag canvas{display:block;width:100%;height:auto}
+.legal{grid-column:1/-1;font-size:.95rem;margin-top:1rem}
+@media(max-width:60rem){.panels li,.panels .p-arena,.panels .p-fin,.panels .p-vip{grid-column:1/-1}}
 @media(max-width:46rem){
- .foot,.two{grid-template-columns:minmax(0,1fr)}
+ .foot,.two,footer .in{grid-template-columns:minmax(0,1fr)}
  dl div{grid-template-columns:minmax(0,1fr)}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -130,18 +166,48 @@ footer .in>p{flex-basis:100%;font-size:.95rem}
 </header>
 
 <main>
-<section id="scripts"><div class="in">
+<section id="scripts"><svg class="drip" viewBox="0 0 1440 90" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path fill="var(--blue)" d="M0 0H1440V22C1410 22 1404 58 1384 58S1362 24 1330 24 1296 40 1272 40 1246 20 1210 20 1186 74 1160 74 1134 26 1096 26 1062 36 1036 36 1008 18 970 18 944 84 918 84 890 28 852 28 818 48 794 48 768 20 730 20 704 64 678 64 650 24 612 24 578 34 552 34 524 18 486 18 460 78 434 78 406 26 368 26 334 44 310 44 284 20 246 20 220 68 194 68 166 24 128 24 94 38 70 38 40 20 0 20Z"/></svg><div class="in">
   <h2>Scripts</h2>
-  <p class="lead">Every script is set up from a config file. Buy and download through the Acid store on Tebex.</p>
-  <ul class="list">
-    <li><div><h3>Arena Scripts</h3><p class="needs">ESX, QBCore, Qbox. Needs ox_lib, oxmysql and ox_target.</p></div><p>1v1 with bets, 2v2, 3v3 or your own setup, with a match HUD, end-of-match stats and a K/D leaderboard. Includes a glass arena map above the sky.</p><p class="price">$20</p><a class="go" href="https://acid.tebex.io/package/7247240" rel="noopener" aria-label="View Arena Scripts on Tebex">View on Tebex</a></li>
-    <li><div><h3>Weapons Effects</h3><p class="needs">ESX, QBCore, standalone. Needs ox_lib, oxmysql and ox_target.</p></div><p>More than 10 effects, set per weapon or as a timed buff. The player who gets hit sees and hears it.</p><p class="price">$20</p><a class="go" href="https://acid.tebex.io/package/7282063" rel="noopener" aria-label="View Weapons Effects on Tebex">View on Tebex</a></li>
-    <li><div><h3>Hit Particle Effect</h3><p class="needs">ESX, QBCore, standalone.</p></div><p>Adds a particle burst when a melee weapon lands. Choose the particle for each weapon.</p><p class="price">$15</p><a class="go" href="https://acid.tebex.io/package/6716008" rel="noopener" aria-label="View Hit Particle Effect on Tebex">View on Tebex</a></li>
-    <li><div><h3>No Melee Finisher</h3><p class="needs">ESX, QBCore, standalone. Needs ox_lib.</p></div><p>Turns off finisher moves in melee fights, everywhere or by zone. Can turn off critical hits too. <a href="https://youtu.be/VHwjsXov_-U" rel="noopener">Watch the preview</a></p><p class="price">$15</p><a class="go" href="https://acid.tebex.io/package/6686233" rel="noopener" aria-label="View No Melee Finisher on Tebex">View on Tebex</a></li>
-    <li><div><h3>VIP System</h3><p class="needs">ESX, QBCore, Qbox, standalone. Needs ox_lib.</p></div><p>VIP tiers with a days-left counter, daily and monthly rewards, name tags, a personal stash, ped and clothing menus, weapon skins and drift.</p><p class="price">$15</p><a class="go" href="https://acid.tebex.io/package/6147971" rel="noopener" aria-label="View VIP System on Tebex">View on Tebex</a></li>
-    <li><div><h3>HUD for PvP and melee</h3><p class="needs">Detects your framework, or runs standalone. Needs ox_lib.</p></div><p>A simple fight HUD. Players resize it and change settings from an in-game menu.</p><p class="price free">Free</p><a class="go" href="https://acid.tebex.io/package/7241415" rel="noopener" aria-label="View HUD for PvP and melee on Tebex">Get it on Tebex</a></li>
+  <p class="lead">Try what each one does, then buy it from the Acid store on Tebex.</p>
+  <ul class="panels">
+    <li class="p-arena">
+      <div class="demo"><svg viewBox="0 0 640 300" role="img" aria-label="Two teams facing each other on a glass platform in the sky"><g fill="#fff"><path d="M40 70h90a20 20 0 0 0-22-20 30 30 0 0 0-54-4 18 18 0 0 0-14 24zM500 48h96a20 20 0 0 0-24-19 28 28 0 0 0-50-2 18 18 0 0 0-22 21z"/></g><path d="M150 170h340l110 84H40z" fill="#fff" fill-opacity=".55" stroke="#171c45" stroke-width="3"/><path d="M40 254h560v14H40z" fill="#fff" fill-opacity=".85" stroke="#171c45" stroke-width="3"/><path d="M320 170v84M248 170l-46 84M392 170l46 84M112 199h416" stroke="#171c45" stroke-opacity=".3" stroke-width="2"/><g id="team"></g></svg><div class="opts" id="teams" role="group" aria-label="Team size"><button type="button" aria-pressed="true" data-v="1">1v1</button><button type="button" aria-pressed="false" data-v="2">2v2</button><button type="button" aria-pressed="false" data-v="3">3v3</button></div></div>
+      <div class="info"><div class="top"><h3>Arena Scripts</h3><p class="price">$20</p></div>
+      <p>1v1 with bets, 2v2, 3v3 or your own setup, with a match HUD, end-of-match stats and a K/D leaderboard. Includes a glass arena map above the sky.</p><p class="needs">ESX, QBCore, Qbox. Needs ox_lib, oxmysql and ox_target.</p>
+      <a class="btn" href="https://acid.tebex.io/package/7247240" rel="noopener" aria-label="View on Tebex: Arena Scripts">View on Tebex</a></div>
+    </li>
+    <li class="p-fx">
+      <div class="demo"><button type="button" class="ring" id="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="14"/><circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="#fff" stroke-width="14" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100" transform="rotate(-90 100 100)"/></svg><span id="ringText">Hit me</span></button></div>
+      <div class="info"><div class="top"><h3>Weapons Effects</h3><p class="price">$20</p></div>
+      <p>More than 10 effects, set per weapon or as a timed buff. The player who gets hit sees and hears it.</p><p class="needs">ESX, QBCore, standalone. Needs ox_lib, oxmysql and ox_target.</p>
+      <a class="btn" href="https://acid.tebex.io/package/7282063" rel="noopener" aria-label="View on Tebex: Weapons Effects">View on Tebex</a></div>
+    </li>
+    <li class="p-hit">
+      <div class="demo"><button type="button" id="pad" aria-label="Hit to see the particles"><canvas id="burst" aria-hidden="true"></canvas><span>Hit here</span></button><div class="opts" id="shape" role="group" aria-label="Particle"><button type="button" aria-pressed="true" data-v="spark">Sparks</button><button type="button" aria-pressed="false" data-v="dot">Dots</button><button type="button" aria-pressed="false" data-v="ring">Rings</button></div></div>
+      <div class="info"><div class="top"><h3>Hit Particle Effect</h3><p class="price">$15</p></div>
+      <p>Adds a particle burst when a melee weapon lands. Choose the particle for each weapon.</p><p class="needs">ESX, QBCore, standalone.</p>
+      <a class="btn" href="https://acid.tebex.io/package/6716008" rel="noopener" aria-label="View on Tebex: Hit Particle Effect">View on Tebex</a></div>
+    </li>
+    <li class="p-fin">
+      <div class="demo"><svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map showing where finishers are turned off"><path d="M0 0h640v300H0z" fill="#dfe4f6"/><path d="M0 90h640M0 214h640M130 0v300M300 0v300M480 0v300M300 214 480 90" stroke="#fff" stroke-width="16" fill="none"/><circle id="zone" cx="390" cy="152" r="560" fill="#cf2148" fill-opacity=".22" stroke="#cf2148" stroke-width="4"/><g fill="#171c45"><circle cx="366" cy="150" r="9"/><circle cx="410" cy="160" r="9"/><circle cx="84" cy="150" r="9"/><circle cx="52" cy="136" r="9"/><circle cx="560" cy="48" r="9"/></g></svg><div class="opts" id="area" role="group" aria-label="Where finishers are off"><button type="button" aria-pressed="true" data-v="560">Off everywhere</button><button type="button" aria-pressed="false" data-v="92">Off in one zone</button></div></div>
+      <div class="info"><div class="top"><h3>No Melee Finisher</h3><p class="price">$15</p></div>
+      <p>Turns off finisher moves in melee fights, everywhere or by zone. Can turn off critical hits too. <a href="https://youtu.be/VHwjsXov_-U" rel="noopener">Watch the preview</a></p><p class="needs">ESX, QBCore, standalone. Needs ox_lib.</p>
+      <a class="btn" href="https://acid.tebex.io/package/6686233" rel="noopener" aria-label="View on Tebex: No Melee Finisher">View on Tebex</a></div>
+    </li>
+    <li class="p-vip">
+      <div class="demo"><div class="tag" id="tag"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="m2 6 5 4 5-7 5 7 5-4-2 13H4z"/></svg><b>VIP</b><span>Player</span></div><p class="left">30 days left</p><button type="button" class="btn" id="claim">Claim daily reward</button><div class="opts" id="tier" role="group" aria-label="Name tag colour"><button type="button" aria-pressed="true" data-v="#171c45">Navy</button><button type="button" aria-pressed="false" data-v="#cf2148">Red</button><button type="button" aria-pressed="false" data-v="#3143b5">Blue</button></div></div>
+      <div class="info"><div class="top"><h3>VIP System</h3><p class="price">$15</p></div>
+      <p>VIP tiers with a days-left counter, daily and monthly rewards, name tags, a personal stash, ped and clothing menus, weapon skins and drift.</p><p class="needs">ESX, QBCore, Qbox, standalone. Needs ox_lib.</p>
+      <a class="btn" href="https://acid.tebex.io/package/6147971" rel="noopener" aria-label="View on Tebex: VIP System">View on Tebex</a></div>
+    </li>
+    <li class="p-hud">
+      <div class="demo"><div class="hudbox"><div id="hud"><b>100</b><i style="width:100%"></i><i style="width:64%"></i></div></div><label class="size">HUD size<input type="range" id="scale" min="60" max="160" value="100"></label></div>
+      <div class="info"><div class="top"><h3>HUD for PvP and melee</h3><p class="price">Free</p></div>
+      <p>A simple fight HUD. Players resize it and change settings from an in-game menu.</p><p class="needs">Detects your framework, or runs standalone. Needs ox_lib.</p>
+      <a class="btn" href="https://acid.tebex.io/package/7241415" rel="noopener" aria-label="Get it on Tebex: HUD for PvP and melee">Get it on Tebex</a></div>
+    </li>
   </ul>
-  <p class="note">Prices are in US dollars. The store shows the current price and other currencies.</p>
+  <p class="note">The demos are illustrations, not in-game footage. Prices are in US dollars. The store shows the current price and other currencies.</p>
 </div></section>
 
 <section class="check" id="versions"><div class="in two">
@@ -163,7 +229,7 @@ footer .in>p{flex-basis:100%;font-size:.95rem}
   <noscript>Turn on JavaScript to use the version check, or read the <a href="https://github.com/cydin/script_versions">version list on GitHub</a>.</noscript>
 </div></section>
 
-<section class="buy" id="buying"><div class="in">
+<section class="buy" id="buying"><svg class="drip" viewBox="0 0 1440 90" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path fill="var(--white)" d="M0 0H1440V22C1410 22 1404 58 1384 58S1362 24 1330 24 1296 40 1272 40 1246 20 1210 20 1186 74 1160 74 1134 26 1096 26 1062 36 1036 36 1008 18 970 18 944 84 918 84 890 28 852 28 818 48 794 48 768 20 730 20 704 64 678 64 650 24 612 24 578 34 552 34 524 18 486 18 460 78 434 78 406 26 368 26 334 44 310 44 284 20 246 20 220 68 194 68 166 24 128 24 94 38 70 38 40 20 0 20Z"/></svg><div class="in">
   <h2>Before you buy</h2>
   <dl>
     <div><dt>Help</dt><dd>Open a ticket on <a href="https://discord.gg/AYBDqXWRd4" rel="noopener">Discord</a>. Updates are posted there too.</dd></div>
@@ -175,10 +241,14 @@ footer .in>p{flex-basis:100%;font-size:.95rem}
 </div></section>
 </main>
 
-<footer><div class="in">
-  <h2>Made in Malaysia by a small team</h2>
-  <div class="acts" style="margin:0"><a class="btn full" href="https://acid.tebex.io/" rel="noopener">Open the store</a><a class="btn" href="https://discord.gg/AYBDqXWRd4" rel="noopener">Join the Discord</a><a class="btn" href="https://github.com/cydin" rel="noopener">GitHub</a></div>
-  <p>Acid is not affiliated with Rockstar Games, Take-Two Interactive or Cfx.re.</p>
+<footer><svg class="drip" viewBox="0 0 1440 90" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path fill="var(--paper)" d="M0 0H1440V22C1410 22 1404 58 1384 58S1362 24 1330 24 1296 40 1272 40 1246 20 1210 20 1186 74 1160 74 1134 26 1096 26 1062 36 1036 36 1008 18 970 18 944 84 918 84 890 28 852 28 818 48 794 48 768 20 730 20 704 64 678 64 650 24 612 24 578 34 552 34 524 18 486 18 460 78 434 78 406 26 368 26 334 44 310 44 284 20 246 20 220 68 194 68 166 24 128 24 94 38 70 38 40 20 0 20Z"/></svg><div class="in">
+  <div class="flag" id="flag"><img src="assets/malaysia.svg" width="2800" height="1400" alt="Flag of Malaysia"></div>
+  <div>
+    <h2>Made in Malaysia</h2>
+    <p class="by">Acid is a small Malaysian team making scripts for FiveM servers.</p>
+    <div class="acts"><a class="btn full" href="https://acid.tebex.io/" rel="noopener">Open the store</a><a class="btn" href="https://discord.gg/AYBDqXWRd4" rel="noopener">Join the Discord</a><a class="btn" href="https://github.com/cydin" rel="noopener">GitHub</a></div>
+  </div>
+  <p class="legal">Acid is not affiliated with Rockstar Games, Take-Two Interactive or Cfx.re.</p>
 </div></footer>
 
 <script>
@@ -263,6 +333,88 @@ size();
 if("ResizeObserver" in window)new ResizeObserver(size).observe(hero);else addEventListener("resize",size);
 function first(){var r=letters[3].getBoundingClientRect(),h=hero.getBoundingClientRect();hit(r.left+r.width*.7-h.left,r.top+r.height*.35-h.top,letters[3],true)}
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){setTimeout(first,still.matches?0:500)});
+
+/* Script demos */
+function choose(id,fn){
+  var box=$(id);
+  box.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    [].forEach.call(box.children,function(x){x.setAttribute("aria-pressed",x===b)});fn(b.dataset.v);
+  });
+}
+function teams(n){
+  var spots=[[214,226],[176,196],[262,190]],h="",i;
+  for(i=0;i<6;i++){
+    var red=i>2,p=spots[i%3],x=red?640-p[0]:p[0],show=i%3<n;
+    h+='<g style="transform:translate('+x+'px,'+p[1]+'px) scale('+(show?1:0)+')"><ellipse rx="22" ry="6" fill="#171c45" fill-opacity=".25"/><g class="b" style="animation-delay:-'+i*.37+'s" fill="'+(red?"#cf2148":"#171c45")+'"><path d="M-15-4v-34a15 15 0 0 1 30 0v34z"/><circle cy="-66" r="13"/></g></g>';
+  }
+  return h;
+}
+$("team").innerHTML=teams(1);
+choose("teams",function(v){[].forEach.call($("team").children,function(g,i){g.style.transform=g.style.transform.replace(/scale\(.*\)/,"scale("+(i%3<+v?1:0)+")")})});
+choose("area",function(v){$("zone").style.r=v+"px";$("zone").setAttribute("r",v)});
+choose("tier",function(v){$("tag").style.setProperty("--tag",v)});
+$("claim").addEventListener("click",function(){this.textContent="Claimed for today";this.disabled=true});
+$("scale").addEventListener("input",function(){$("hud").style.setProperty("--k",this.value/100)});
+var buffEnd=0,buffOn=false;
+$("ring").addEventListener("click",function(){
+  buffEnd=performance.now()+5000;if(buffOn)return;buffOn=true;
+  (function tick(){
+    var left=Math.max(0,buffEnd-performance.now());
+    $("arc").setAttribute("stroke-dashoffset",100-left/50);
+    $("ringText").textContent=left?Math.ceil(left/1000)+"s":"Hit me";
+    if(left)requestAnimationFrame(tick);else buffOn=false;
+  })();
+});
+var bc=$("burst"),bx=bc.getContext("2d"),kind="spark",ps=[],bt=0,bl=0;
+choose("shape",function(v){kind=v;boom()});
+function boom(x,y){
+  var r=bc.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),i;
+  if(bc.width!==Math.round(r.width*d)){bc.width=Math.round(r.width*d);bc.height=Math.round(r.height*d);bx.setTransform(d,0,0,d,0,0)}
+  if(x===undefined){x=r.width/2;y=r.height*.45}
+  for(i=0;i<46;i++){var a=Math.random()*6.28,v=80+Math.random()*460;ps.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,s:3+Math.random()*7,l:1,k:kind,c:["#fc0","#ff5c7c","#fff"][i%3]})}
+  if(still.matches){ps.forEach(function(p){p.x+=p.vx*.2;p.y+=p.vy*.2});paint();ps=[];return}
+  if(!bt){bl=performance.now();bt=requestAnimationFrame(step)}
+}
+function paint(){
+  bx.clearRect(0,0,bc.width,bc.height);
+  ps.forEach(function(p){
+    bx.globalAlpha=Math.min(1,p.l*2);bx.fillStyle=bx.strokeStyle=p.c;bx.lineWidth=2.5;
+    if(p.k==="spark"){var m=Math.hypot(p.vx,p.vy)||1;bx.lineWidth=p.s/2;bx.beginPath();bx.moveTo(p.x,p.y);bx.lineTo(p.x-p.vx/m*p.s*3,p.y-p.vy/m*p.s*3);bx.stroke()}
+    else{bx.beginPath();bx.arc(p.x,p.y,p.s,0,6.2832);p.k==="dot"?bx.fill():bx.stroke()}
+  });
+  bx.globalAlpha=1;
+}
+function step(n){
+  var dt=Math.min((n-bl)/1000,.04);bl=n;
+  ps=ps.filter(function(p){p.l-=dt*1.25;p.vx*=.975;p.vy=p.vy*.975+320*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;return p.l>0});
+  paint();bt=ps.length?requestAnimationFrame(step):0;
+}
+$("pad").addEventListener("click",function(e){var r=bc.getBoundingClientRect();e.detail?boom(e.clientX-r.left,e.clientY-r.top):boom()});
+
+/* Flag: the picture is drawn in thin slices that ride a wave */
+(function(){
+  var box=$("flag"),img=box.querySelector("img");
+  if(still.matches||!("IntersectionObserver" in window))return;
+  var c=document.createElement("canvas"),g=c.getContext("2d"),src=document.createElement("canvas"),on=false,id=0;
+  c.width=1200;c.height=700;c.setAttribute("role","img");c.setAttribute("aria-label","Flag of Malaysia");
+  src.width=1160;src.height=580;
+  function draw(t){
+    var x,w=1160;t/=1000;g.clearRect(0,0,1200,700);
+    for(x=0;x<w;x+=2){
+      var u=x/w,a=8+u*34,f=u*8.5-t*2.6,y=60+Math.sin(f)*a-Math.sin(-t*2.6)*8,s=Math.cos(f)*(.35+u*.65);
+      g.drawImage(src,x,0,2,580,20+x,y,2.6,580);
+      g.fillStyle=s>0?"rgba(0,0,30,"+(s*.2).toFixed(3)+")":"rgba(255,255,255,"+(-s*.14).toFixed(3)+")";
+      g.fillRect(20+x,y,2,580);
+    }
+    id=on?requestAnimationFrame(draw):0;
+  }
+  function start(){
+    src.getContext("2d").drawImage(img,0,0,1160,580);draw(0);img.replaceWith(c);
+    new IntersectionObserver(function(e){on=e[e.length-1].isIntersecting;if(on&&!id)id=requestAnimationFrame(draw)}).observe(c);
+  }
+  if(img.complete&&img.naturalWidth)start();else img.addEventListener("load",start);
+})();
 
 /* Version check. Saved copy first, then the live list. */
 var SRC="https://raw.githubusercontent.com/cydin/script_versions/main/version.json";
