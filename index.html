@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acid: PvP and VIP scripts for FiveM servers</title>
+<meta name="description" content="FiveM scripts by Acid: arenas, weapon effects, hit particles, VIP and a free PvP HUD. Check whether your version is up to date.">
+<link rel="canonical" href="https://cydin.github.io/">
+<meta name="theme-color" content="#3143b5">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cydin.github.io/">
+<meta property="og:title" content="Acid: PvP and VIP scripts for FiveM servers">
+<meta property="og:description" content="Arenas, weapon effects, hit particles, VIP and a free PvP HUD.">
+<meta property="og:image" content="https://cydin.github.io/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Anybody;src:url(assets/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(assets/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--blue:#3143b5;--red:#cf2148;--paper:#e9ecf8;--ink:#171c45;--soft:#4a5080;--line:#b9c0e2;--pad:clamp(1.25rem,4vw,4rem)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.55 "Instrument Sans",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+h1,h2,h3,p,ul{margin:0}
+h2,h3,.price,.latest{font-family:Anybody,"Arial Black",sans-serif}
+h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:800;line-height:1.05;letter-spacing:-.01em}
+
+.hero{position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;background:var(--blue);color:#fff;overflow:hidden}
+.hero :focus-visible,footer :focus-visible{outline-color:#fff}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stains{z-index:-1}
+#sparks{z-index:2}
+nav{display:flex;flex-wrap:wrap;gap:.25rem clamp(1.1rem,3vw,1.75rem);padding:1.25rem var(--pad)}
+nav a{font-weight:600;text-decoration:none;padding:.35rem 0}
+nav a:hover{text-decoration:underline}
+.word{flex:1;min-height:clamp(9rem,38vw,24rem);display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 var(--pad);border:0;background:none;color:inherit;cursor:crosshair;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font:900 clamp(6rem,31vw,31rem)/.8 Anybody,"Arial Black",sans-serif}
+.word:focus-visible{outline-offset:-8px}
+.word span{font-stretch:100%;transition:font-stretch .45s cubic-bezier(.2,1.6,.4,1)}
+.word.hit span{font-stretch:112%;transition-duration:.06s}
+.word.hit span.on{font-stretch:50%}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.75rem 3rem;align-items:end;padding:1rem var(--pad) clamp(1.5rem,4vh,3rem)}
+h1{font-size:clamp(1.35rem,2.6vw,2.1rem);font-weight:600;line-height:1.25;max-width:24ch;text-wrap:balance}
+.acts{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.btn{display:inline-block;padding:.75rem 1.25rem;border:2px solid currentColor;font:600 1rem/1.2 "Instrument Sans",system-ui,sans-serif;text-decoration:none;background:none;color:inherit;cursor:pointer}
+.btn.full{background:#fff;color:var(--ink);border-color:#fff}
+.btn.full:hover{background:var(--paper)}
+.hero .btn:not(.full):hover,footer .btn:not(.full):hover{background:#fff;color:var(--ink);border-color:#fff}
+.hp{width:19rem;max-width:100%}
+.hp p{display:flex;justify-content:space-between;align-items:center;min-height:2rem;font-weight:600}
+.bar{height:.8rem;border:2px solid #fff;padding:2px}
+.bar i{display:block;height:100%;background:#fff;transform-origin:left;transition:transform .2s}
+#revive{padding:.25rem .75rem;font-size:.95rem}
+[hidden]{display:none!important}
+
+section{padding:clamp(3.5rem,9vw,7rem) var(--pad)}
+.in{max-width:76rem;margin:auto}
+.lead{max-width:60ch;margin-top:.9rem;color:var(--soft)}
+.list{list-style:none;padding:0;margin-top:2.5rem;border-top:2px solid var(--ink)}
+.list li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 5rem 9.5rem;gap:.5rem 2rem;align-items:baseline;padding:1.6rem 0;border-bottom:1px solid var(--line)}
+h3{font-size:clamp(1.3rem,2.2vw,1.7rem);font-weight:700;line-height:1.15}
+.list .needs{color:var(--soft);font-size:.95rem;margin-top:.35rem}
+.price{font-size:1.4rem;font-weight:800;text-align:right}
+.free{color:var(--red)}
+.go{font-weight:600;text-align:right}
+.note{margin-top:1.25rem;color:var(--soft);font-size:.95rem;max-width:70ch}
+
+.check{background:#fff}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2.5rem clamp(2rem,6vw,6rem)}
+form{margin-top:2rem;display:grid;gap:1.1rem;max-width:24rem}
+label{display:grid;gap:.35rem;font-weight:600}
+select,input{width:100%;font:inherit;font-weight:400;color:inherit;padding:.7rem .8rem;border:2px solid var(--ink);border-radius:0;background:#fff}
+form .btn{background:var(--blue);border-color:var(--blue);color:#fff;justify-self:start}
+form .btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.out{border-left:.75rem solid var(--blue);padding:.25rem 0 .25rem clamp(1.25rem,3vw,2.25rem);align-self:start;transition:border-color .3s}
+.out.old{border-color:var(--red)}
+.latest{font-size:clamp(3.2rem,9vw,6.5rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.verdict{font-weight:600;font-size:1.2rem;margin-top:.6rem;max-width:42ch}
+.out ul{padding-left:1.1rem;margin-top:1.1rem;max-width:62ch}
+.out li+li{margin-top:.35rem}
+code{font:inherit;font-weight:600}
+
+.buy h2{margin-bottom:2rem}
+dl{margin:0;border-top:2px solid var(--ink)}
+dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.25rem 2rem;padding:1.15rem 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600}
+dd{margin:0;max-width:62ch}
+footer{background:var(--red);color:#fff;padding:clamp(2.5rem,6vw,4.5rem) var(--pad)}
+footer .in{display:flex;flex-wrap:wrap;gap:1.75rem 3rem;justify-content:space-between;align-items:center}
+footer .in>p{flex-basis:100%;font-size:.95rem}
+
+@media(max-width:60rem){
+ .list li{grid-template-columns:minmax(0,1fr) auto}
+ .list li>:nth-child(1){order:1}.price{order:2}.list li>:nth-child(2){order:3;grid-column:1/-1}.go{order:4;grid-column:1/-1;text-align:left}
+}
+@media(max-width:46rem){
+ .foot,.two{grid-template-columns:minmax(0,1fr)}
+ dl div{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="stains" aria-hidden="true"></canvas>
+  <canvas id="sparks" aria-hidden="true"></canvas>
+  <nav aria-label="Main">
+    <a href="#scripts">Scripts</a>
+    <a href="#versions">Version check</a>
+    <a href="#buying">Before you buy</a>
+  </nav>
+  <button class="word" id="word" type="button" aria-label="Acid. Press to hit the logo."><span>A</span><span>C</span><span>I</span><span>D</span></button>
+  <div class="foot">
+    <div>
+      <h1>PvP, melee and VIP scripts for FiveM servers</h1>
+      <div class="acts">
+        <a class="btn full" href="#scripts">See the scripts</a>
+        <a class="btn" href="https://discord.gg/AYBDqXWRd4" rel="noopener">Join the Discord</a>
+      </div>
+    </div>
+    <div class="hp">
+      <p><span id="hpText" aria-live="polite">Hit the letters</span><button class="btn" id="revive" type="button" hidden>Revive</button></p>
+      <div class="bar" aria-hidden="true"><i id="hpBar"></i></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="scripts"><div class="in">
+  <h2>Scripts</h2>
+  <p class="lead">Every script is set up from a config file. Buy and download through the Acid store on Tebex.</p>
+  <ul class="list">
+    <li><div><h3>Arena Scripts</h3><p class="needs">ESX, QBCore, Qbox. Needs ox_lib, oxmysql and ox_target.</p></div><p>1v1 with bets, 2v2, 3v3 or your own setup, with a match HUD, end-of-match stats and a K/D leaderboard. Includes a glass arena map above the sky.</p><p class="price">$20</p><a class="go" href="https://acid.tebex.io/package/7247240" rel="noopener" aria-label="View Arena Scripts on Tebex">View on Tebex</a></li>
+    <li><div><h3>Weapons Effects</h3><p class="needs">ESX, QBCore, standalone. Needs ox_lib, oxmysql and ox_target.</p></div><p>More than 10 effects, set per weapon or as a timed buff. The player who gets hit sees and hears it.</p><p class="price">$20</p><a class="go" href="https://acid.tebex.io/package/7282063" rel="noopener" aria-label="View Weapons Effects on Tebex">View on Tebex</a></li>
+    <li><div><h3>Hit Particle Effect</h3><p class="needs">ESX, QBCore, standalone.</p></div><p>Adds a particle burst when a melee weapon lands. Choose the particle for each weapon.</p><p class="price">$15</p><a class="go" href="https://acid.tebex.io/package/6716008" rel="noopener" aria-label="View Hit Particle Effect on Tebex">View on Tebex</a></li>
+    <li><div><h3>No Melee Finisher</h3><p class="needs">ESX, QBCore, standalone. Needs ox_lib.</p></div><p>Turns off finisher moves in melee fights, everywhere or by zone. Can turn off critical hits too. <a href="https://youtu.be/VHwjsXov_-U" rel="noopener">Watch the preview</a></p><p class="price">$15</p><a class="go" href="https://acid.tebex.io/package/6686233" rel="noopener" aria-label="View No Melee Finisher on Tebex">View on Tebex</a></li>
+    <li><div><h3>VIP System</h3><p class="needs">ESX, QBCore, Qbox, standalone. Needs ox_lib.</p></div><p>VIP tiers with a days-left counter, daily and monthly rewards, name tags, a personal stash, ped and clothing menus, weapon skins and drift.</p><p class="price">$15</p><a class="go" href="https://acid.tebex.io/package/6147971" rel="noopener" aria-label="View VIP System on Tebex">View on Tebex</a></li>
+    <li><div><h3>HUD for PvP and melee</h3><p class="needs">Detects your framework, or runs standalone. Needs ox_lib.</p></div><p>A simple fight HUD. Players resize it and change settings from an in-game menu.</p><p class="price free">Free</p><a class="go" href="https://acid.tebex.io/package/7241415" rel="noopener" aria-label="View HUD for PvP and melee on Tebex">Get it on Tebex</a></li>
+  </ul>
+  <p class="note">Prices are in US dollars. The store shows the current price and other currencies.</p>
+</div></section>
+
+<section class="check" id="versions"><div class="in two">
+  <div>
+    <h2>Is your version up to date?</h2>
+    <p class="lead">Your version number is in the script’s <code>fxmanifest.lua</code> file.</p>
+    <form id="form" novalidate>
+      <label>Script folder<select id="pick"></select></label>
+      <label>Your version<input id="ver" inputmode="decimal" autocomplete="off" placeholder="For example 4.1.0" maxlength="20"></label>
+      <button class="btn">Check version</button>
+    </form>
+  </div>
+  <div class="out" id="out">
+    <p id="lab"></p>
+    <p class="latest" id="latest"></p>
+    <p class="verdict" id="verdict" role="status"></p>
+    <ul id="log"></ul>
+  </div>
+  <noscript>Turn on JavaScript to use the version check, or read the <a href="https://github.com/cydin/script_versions">version list on GitHub</a>.</noscript>
+</div></section>
+
+<section class="buy" id="buying"><div class="in">
+  <h2>Before you buy</h2>
+  <dl>
+    <div><dt>Help</dt><dd>Open a ticket on <a href="https://discord.gg/AYBDqXWRd4" rel="noopener">Discord</a>. Updates are posted there too.</dd></div>
+    <div><dt>Licence</dt><dd>Your purchase is tied to the Cfx.re account you use to buy. You can transfer it in the Keymaster dashboard. Reselling is not allowed.</dd></div>
+    <div><dt>Editing</dt><dd>Scripts are encrypted with Cfx.re Asset Escrow. You can change the config, but not the code, unless a script is marked open source.</dd></div>
+    <div><dt>Refunds</dt><dd>All sales are final once the file has been delivered.</dd></div>
+    <div><dt>Full terms</dt><dd><a href="https://acid.tebex.io/about" rel="noopener">Read them on the store</a> before you pay.</dd></div>
+  </dl>
+</div></section>
+</main>
+
+<footer><div class="in">
+  <h2>Made in Malaysia by a small team</h2>
+  <div class="acts" style="margin:0"><a class="btn full" href="https://acid.tebex.io/" rel="noopener">Open the store</a><a class="btn" href="https://discord.gg/AYBDqXWRd4" rel="noopener">Join the Discord</a><a class="btn" href="https://github.com/cydin" rel="noopener">GitHub</a></div>
+  <p>Acid is not affiliated with Rockstar Games, Take-Two Interactive or Cfx.re.</p>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var still=matchMedia("(prefers-reduced-motion: reduce)");
+
+/* Hero: acid turns blue litmus red, one hit at a time */
+var hero=$("top"),word=$("word"),letters=[].slice.call(word.children),sc=$("stains"),pc=$("sparks"),sx=sc.getContext("2d"),px=pc.getContext("2d");
+var W=0,H=0,stains=[],bits=[],hp=100,raf=0,last=0,timer=0;
+function size(){
+  var d=Math.min(devicePixelRatio||1,2),r=hero.getBoundingClientRect();
+  W=r.width;H=r.height;
+  [sc,pc].forEach(function(c){c.width=Math.round(W*d);c.height=Math.round(H*d);c.getContext("2d").setTransform(d,0,0,d,0,0)});
+  drawStains();
+}
+function stain(x,y,now){
+  var n=22,e=[],i,drops=[];
+  for(i=0;i<n;i++)e.push(.72+Math.random()*.4);
+  for(i=0;i<9;i++)drops.push([Math.random()*6.28,1.05+Math.random()*.6,.03+Math.random()*.09]);
+  stains.push({x:x/W,y:y/H,r:.16+Math.random()*.12,e:e,d:drops,t:now,k:still.matches?1:0});
+}
+function drawStains(){
+  sx.clearRect(0,0,W,H);sx.fillStyle="#cf2148";
+  stains.forEach(function(s){
+    var R=s.r*Math.max(W*.8,H)*s.k,x=s.x*W,y=s.y*H,n=s.e.length,i,p=[];
+    if(!R)return;
+    for(i=0;i<n;i++){var a=i/n*6.2832;p.push([x+Math.cos(a)*R*s.e[i],y+Math.sin(a)*R*s.e[i]])}
+    sx.beginPath();
+    for(i=0;i<=n;i++){var q=p[i%n],z=p[(i+1)%n],mx=(q[0]+z[0])/2,my=(q[1]+z[1])/2;i?sx.quadraticCurveTo(q[0],q[1],mx,my):sx.moveTo(mx,my)}
+    sx.fill();
+    s.d.forEach(function(o){sx.beginPath();sx.arc(x+Math.cos(o[0])*R*o[1],y+Math.sin(o[0])*R*o[1],R*o[2],0,6.2832);sx.fill()});
+  });
+}
+function frame(now){
+  var dt=Math.min((now-last)/1000,.04),busy=false;last=now;
+  stains.forEach(function(s){if(s.k<1){var t=Math.min(Math.max((now-s.t)/650,0),1);s.k=1-Math.pow(1-t,4);if(t<1)busy=true;else s.k=1}});
+  drawStains();
+  px.clearRect(0,0,W,H);px.fillStyle="#fff";
+  bits=bits.filter(function(b){
+    b.l-=dt;b.vy+=1500*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.l<=0)return false;
+    px.save();px.translate(b.x,b.y);px.rotate(Math.atan2(b.vy,b.vx));px.fillRect(-b.s*2,-b.s/2,b.s*4*Math.min(1,b.l*3),b.s);px.restore();
+    return true;
+  });
+  raf=(busy||bits.length)?requestAnimationFrame(frame):0;
+}
+function hit(x,y,letter,free){
+  if(hp<=0)return;
+  var now=performance.now(),i;
+  stain(x,y,now);
+  if(still.matches)drawStains();
+  else{
+    if(!free)for(i=0;i<34;i++){var a=Math.random()*6.28,v=200+Math.random()*700;bits.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-250,s:2+Math.random()*5,l:.35+Math.random()*.5})}
+    if(!raf){last=now;raf=requestAnimationFrame(frame)}
+    letters.forEach(function(l){l.classList.toggle("on",l===letter)});
+    word.classList.add("hit");clearTimeout(timer);timer=setTimeout(function(){word.classList.remove("hit")},90);
+  }
+  if(free)return;
+  hp=Math.max(0,hp-12.5);
+  $("hpBar").style.transform="scaleX("+hp/100+")";
+  if(hp<=0){$("hpText").textContent="Down, with no finisher";$("revive").hidden=false}
+}
+function nearest(x){
+  var b=letters[0],m=1e9;
+  letters.forEach(function(l){var r=l.getBoundingClientRect(),d=Math.abs(x-(r.left+r.width/2));if(d<m){m=d;b=l}});
+  return b;
+}
+var turn=0;
+word.addEventListener("click",function(e){
+  var h=hero.getBoundingClientRect(),l;
+  if(e.detail===0){ /* keyboard */
+    l=letters[turn++%4];var r=l.getBoundingClientRect();
+    hit(r.left+r.width/2-h.left,r.top+r.height/2-h.top,l);
+  }else hit(e.clientX-h.left,e.clientY-h.top,nearest(e.clientX));
+});
+$("revive").addEventListener("click",function(){
+  hp=100;stains=[];drawStains();$("hpBar").style.transform="";$("hpText").textContent="Hit the letters";this.hidden=true;word.focus({preventScroll:true});
+});
+size();
+if("ResizeObserver" in window)new ResizeObserver(size).observe(hero);else addEventListener("resize",size);
+function first(){var r=letters[3].getBoundingClientRect(),h=hero.getBoundingClientRect();hit(r.left+r.width*.7-h.left,r.top+r.height*.35-h.top,letters[3],true)}
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){setTimeout(first,still.matches?0:500)});
+
+/* Version check. Saved copy first, then the live list. */
+var SRC="https://raw.githubusercontent.com/cydin/script_versions/main/version.json";
+/* These entries do not match the versions published elsewhere, so they are left out. */
+var SKIP=["no_finisher","core_system"];
+var data={"x_core": {"version": "5.1.0", "changelog": "- Security fixes for stashes, billing, plates and trader\n- Fixed handcuffs, starter vehicle, weapon repair and /taxi\n- Improved ESX, QBCore and Qbox support\n- Discord webhooks moved to server.cfg, see README before updating"}, "x_vip": {"version": "5.5.1", "changelog": "- Rewrite and refactor all file including config\n- Added new client side weather change\n- Added new function for vip entrance(effect, song)\n- Improved performance\n- Rewrite bridge for all framework\n- Rewrite for drift, nametag, backfire, weaponskin, ped system"}, "hud_system": {"version": "1.4.0", "changelog": "- Initial Release"}, "core_system": {"version": "2.3.0", "changelog": "- Initial Release"}, "pvp_system": {"version": "4.2.0", "changelog": "- Kills are validated by the server (OneSync required)\n- Fixed revive getting stuck, shop refunds, safe zones and duel exploits\n- Leaving a duel is now a forfeit, with a 5 minute time limit\n- Added ox_inventory weapon support\n- Run database.txt again and see README before updating"}, "pvp_scripts": {"version": "1.3.0", "changelog": "- Initial Release"}, "no_finisher": {"version": "1.1.0", "changelog": "- Initial Release"}, "x_effects": {"version": "1.5.0", "changelog": "- Fixed lifesteal, cooldowns on Linux, assault rifle and stun gun range\n- Hits are now validated by the server (OneSync required)\n- Fixed buff labels, overlapping effects and stuck effects\n- bridge.lua can now be edited\n- Update the weapon names in config.lua, see README before updating"}};
+var pick=$("pick"),ver=$("ver"),out=$("out"),verdict=$("verdict");
+function names(){return Object.keys(data).filter(function(k){return SKIP.indexOf(k)<0&&data[k]&&typeof data[k].version==="string"}).sort()}
+function fill(){
+  var keep=pick.value;pick.textContent="";
+  names().forEach(function(k){var o=document.createElement("option");o.value=o.textContent=k;pick.appendChild(o)});
+  pick.value=names().indexOf(keep)>-1?keep:(data.pvp_system?"pvp_system":names()[0]);
+}
+function show(){
+  var d=data[pick.value],log=$("log");if(!d)return;
+  $("lab").textContent="Latest "+pick.value;$("latest").textContent=d.version;log.textContent="";
+  String(d.changelog||"").split("\n").forEach(function(t){t=t.replace(/^\s*-\s*/,"").trim();if(t){var li=document.createElement("li");li.textContent=t;log.appendChild(li)}});
+}
+function cmp(a,b){a=a.split(".");b=b.split(".");for(var i=0;i<Math.max(a.length,b.length);i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d}return 0}
+function reset(){verdict.textContent="";out.classList.remove("old")}
+var asked=false;
+function check(){
+  var v=ver.value.trim().replace(/^v/i,""),d=data[pick.value];if(!d)return;
+  asked=true;out.classList.remove("old");
+  if(!/^\d+(\.\d+)*$/.test(v)){verdict.textContent="Enter the version as numbers and dots, like "+d.version+".";ver.setAttribute("aria-invalid","true");ver.focus();return}
+  ver.removeAttribute("aria-invalid");
+  var c=cmp(v,d.version);
+  if(c<0){out.classList.add("old");verdict.textContent="You have "+v+", so there is an update. Read the notes below, then download it from Keymaster."}
+  else verdict.textContent=c?"You have "+v+", which is newer than the version listed here.":"You have the latest version.";
+}
+pick.addEventListener("change",function(){show();reset();asked=false});
+ver.addEventListener("input",function(){ver.removeAttribute("aria-invalid");reset();asked=false});
+$("form").addEventListener("submit",function(e){e.preventDefault();check()});
+fill();show();
+if(window.fetch)fetch(SRC).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  if(!j||typeof j!=="object")return;var old=data;data=j;if(!names().length){data=old;return}
+  fill();show();if(asked)check();
+}).catch(function(){});
+})();
+</script>
+</body>
+</html>
