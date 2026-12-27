@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Pratonton</title></head>
+<body><script>
+/* Runs in a sandbox with no access to the admin page or its token. */
+if(parent!==window){
+  addEventListener("message",function(e){
+    if(e.source!==parent||!e.data||typeof e.data.html!=="string")return;
+    var h=e.data.html;document.open();document.write(h);document.close();
+  });
+  parent.postMessage({ready:1},"*");
+}
+</script></body></html>

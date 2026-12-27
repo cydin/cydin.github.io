@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src 'self'; form-action 'self'; base-uri 'none'">
+<title>Admin Acid</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<main id="login" class="login">
+  <form id="loginForm">
+    <h1>Admin Acid</h1>
+    <p>Masuk dengan token GitHub awak. Token ini hanya dihantar terus ke GitHub, dan dilupakan apabila tab ditutup.</p>
+    <label>Akaun GitHub<input id="user" name="username" autocomplete="username" value="cydin" readonly></label>
+    <label>Token<input id="token" name="password" type="password" autocomplete="current-password" required placeholder="github_pat_…"></label>
+    <button class="main">Masuk</button>
+    <p id="loginMsg" class="msg" role="alert"></p>
+    <details>
+      <summary>Belum ada token? Buat sekali sahaja</summary>
+      <ol>
+        <li>Buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">halaman token GitHub</a>.</li>
+        <li>Nama: <b>Admin laman Acid</b>. Pilih tarikh tamat, contohnya 90 hari.</li>
+        <li>Repository access: pilih <b>Only select repositories</b>, kemudian <b>cydin.github.io</b> dan <b>script_versions</b>.</li>
+        <li>Permissions: tambah <b>Contents</b> dan tetapkan <b>Read and write</b>. Yang lain biarkan.</li>
+        <li>Tekan Generate token, salin, dan tampal di atas. Biar browser simpan sebagai kata laluan.</li>
+      </ol>
+      <p>Jangan kongsi token ini. Sesiapa yang memilikinya boleh mengubah laman awak.</p>
+    </details>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header class="top">
+    <strong>Admin Acid</strong>
+    <span id="status" role="status"></span>
+    <a href="../" target="_blank" rel="noopener">Lihat laman</a>
+    <button id="logout" type="button">Keluar</button>
+    <button id="publish" type="button" class="main" disabled>Terbitkan</button>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Bahagian admin"></nav>
+  <div class="work">
+    <section class="edit" id="panel" aria-live="off"></section>
+    <aside class="view" aria-label="Pratonton">
+      <div class="viewbar"><span>Pratonton</span><button type="button" data-w="1280" aria-pressed="true">Desktop</button><button type="button" data-w="390" aria-pressed="false">Telefon</button></div>
+      <div class="stage" id="stage"><iframe id="frame" title="Pratonton laman" sandbox="allow-scripts"></iframe></div>
+    </aside>
+  </div>
+</div>
+
+<dialog id="dlg"><form method="dialog"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="row"><button value="no" id="dlgNo">Batal</button><button value="yes" id="dlgYes" class="main"></button></div></form></dialog>
+<noscript>Hidupkan JavaScript untuk guna admin.</noscript>
+<script src="admin.js"></script>
+</body>
+</html>
