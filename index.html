@@ -106,7 +106,7 @@ h1{font-size:clamp(2.35rem,min(5vw,8.4vh),4.6rem);line-height:1.04;font-weight:8
 [hidden]{display:none!important}
 
 /* Drip */
-.drip{position:absolute;left:0;top:-1px;width:100%;height:90px;pointer-events:none}
+.drip{position:absolute;left:0;top:-1px;width:100%;height:max(90px,6.25vw);pointer-events:none}
 
 /* Proof bar */
 .proof-bar{background:#fff;border-bottom:1px solid var(--line);padding:1.1rem var(--pad)}
@@ -270,6 +270,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);g
 .footer-col a{display:block;color:#edf0ff;text-decoration:none;padding:.28rem 0;font-size:.94rem}
 .footer-col a:hover{text-decoration:underline}
 .footer-bottom{grid-column:1/-1;margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid rgba(255,255,255,.2);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-end}
+.copyright{font-weight:700;margin-bottom:.35rem}
 .legal{font-size:.86rem;color:#ccd5ff;max-width:62ch;line-height:1.6}
 .made-my{display:inline-flex;align-items:center;gap:.7rem;font-size:.9rem;font-weight:600;color:#fff}
 .made-my img{width:2.2rem;height:auto;border:1px solid rgba(255,255,255,.3)}
@@ -846,7 +847,10 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);g
         </div>
       </div>
       <div class="footer-bottom">
-        <p class="legal" data-edit="Footer: Nota undang-undang">Acid is not affiliated with Rockstar Games, Take-Two Interactive or Cfx.re. Prices shown in USD; see Tebex for current pricing.</p>
+        <div>
+          <p class="copyright" data-edit="Footer: Hak cipta">© 2026 Acid Global Resources. All rights reserved.</p>
+          <p class="legal" data-edit="Footer: Nota undang-undang">Acid is not affiliated with Rockstar Games, Take-Two Interactive or Cfx.re. Prices shown in USD; see Tebex for current pricing.</p>
+        </div>
         <p class="made-my"><img src="assets/malaysia.svg" width="56" height="28" alt="Flag of Malaysia" loading="lazy"> Made in Malaysia</p>
       </div>
     </div>

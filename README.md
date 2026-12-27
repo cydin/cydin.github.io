@@ -65,6 +65,14 @@ The admin panel reads and writes `index.html` directly. If you change the page b
 
 Save the file as UTF-8, or characters such as dashes and apostrophes will break.
 
+## Copyright
+
+© 2026 Acid Global Resources. All rights reserved.
+
+The code is public because the site is hosted on GitHub Pages. That does not give permission to copy, reuse or republish the design, text, logo or code. To ask for permission, open a ticket on [Discord](https://discord.gg/AYBDqXWRd4).
+
+This notice does not cover third-party parts, which keep their own licences: the fonts, the flag of Malaysia, and the Hypnonema player in `wwwroot/`.
+
 ## Credits
 
 - Fonts: Anybody and Instrument Sans, under the SIL Open Font License. The licence files are in `assets/`.
